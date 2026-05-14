@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}NFC Card Platform{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a12;
+    --surface: #12121f;
+    --surface2: #1a1a2e;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(108,99,255,0.35);
+    --text: #f0f0ff;
+    --muted: #7c7c9a;
+    --success: #22d3a5;
+    --danger: #f87171;
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { color: var(--accent); }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(18,18,31,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    font-size: 1.2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 20px; align-items: center; }
+  .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 100px;
+    font-size: 0.875rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px var(--accent-glow); }
+  .btn-outline {
+    background: transparent; color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+  .btn-outline:hover { background: var(--accent-glow); }
+  .btn-danger {
+    background: rgba(248,113,113,0.15); color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #22d3a5, #059669);
+    color: #fff; box-shadow: 0 0 20px rgba(34,211,165,0.3);
+  }
+  .btn-success:hover { transform: translateY(-2px); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  /* ALERTS */
+  .alert {
+    padding: 12px 18px; border-radius: 10px;
+    margin-bottom: 18px; font-size: 0.875rem; font-weight: 500;
+  }
+  .alert-success { background: rgba(34,211,165,0.1); color: var(--success); border: 1px solid rgba(34,211,165,0.3); }
+  .alert-error { background: rgba(248,113,113,0.1); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+
+  /* FORMS */
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%; padding: 12px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-size: 0.9rem; font-family: 'Inter', sans-serif;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .form-group .errorlist { color: var(--danger); font-size: 0.8rem; margin-top: 5px; list-style: none; }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+  .page-title {
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--text), var(--muted));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .page-subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 36px; }
+
+  /* TAG badge */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 100px;
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-unassigned { background: rgba(124,124,154,0.15); color: var(--muted); }
+  .badge-claimed { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .badge-active { background: rgba(34,211,165,0.15); color: var(--success); }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <span class="nav-logo">⬡ NFC Cards</span>
+  <div class="nav-links">
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      {% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline" style="padding:7px 18px;font-size:0.8rem;">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'signup' %}" class="btn btn-primary" style="padding:8px 20px;">Sign up</a>
+    {% endif %}
+  </div>
+</nav>
+{% block content %}{% endblock %}
+</body>
+</html>

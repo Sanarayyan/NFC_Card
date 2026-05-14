@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Edit Card {{ card.code }} — NFC Cards{% endblock %}
+
+{% block extra_head %}
+<style>
+  .editor-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 28px;
+    align-items: start;
+  }
+  @media(max-width: 860px) { .editor-layout { grid-template-columns: 1fr; } }
+
+  .section-title {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 18px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+
+  /* Template picker */
+  .template-options { display: flex; flex-direction: column; gap: 12px; }
+  .template-option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: all .2s;
+    background: var(--surface2);
+  }
+  .template-option:has(input:checked) {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .template-option input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .template-label-title { font-weight: 600; font-size: 0.9rem; }
+  .template-label-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* Preview card */
+  .preview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: sticky; top: 80px;
+  }
+  .preview-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 800; color: #fff;
+    margin-bottom: 14px;
+  }
+  .preview-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .preview-title { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+  .preview-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .preview-link {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; color: var(--muted);
+    padding: 6px 0; border-bottom: 1px solid var(--border);
+  }
+  .preview-link:last-child { border-bottom: none; }
+
+  /* Status banner */
+  .status-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    margin-bottom: 24px;
+  }
+  .status-info { display: flex; align-items: center; gap: 12px; }
+  .code-pill {
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem; font-weight: 800; letter-spacing: 3px;
+    color: var(--accent2);
+    background: rgba(108,99,255,0.1);
+    padding: 6px 14px; border-radius: 8px;
+  }
+
+  .public-url {
+    font-size: 0.78rem; color: var(--muted);
+    background: var(--surface2);
+    padding: 6px 12px; border-radius: 8px;
+    font-family: monospace;
+    word-break: break-all;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="alert alert-{% if msg.tags == 'error' %}error{% else %}success{% endif %}">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Status banner -->
+  <div class="status-banner">
+    <div class="status-info">
+      <span class="code-pill">{{ card.code }}</span>
+      {% if card.status == 'ACTIVE' %}
+        <span class="badge badge-active">● Live</span>
+      {% elif card.status == 'CLAIMED' %}
+        <span class="badge badge-claimed">● Claimed</span>
+      {% else %}
+        <span class="badge badge-unassigned">● Draft</span>
+      {% endif %}
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      {% if card.status == 'ACTIVE' %}
+        <div class="public-url">{{ request.scheme }}://{{ request.get_host }}/c/{{ card.code }}/</div>
+        <a href="{% url 'public_profile' code=card.code %}" target="_blank" class="btn btn-outline" style="padding:8px 18px;font-size:0.82rem;">View Live ↗</a>
+      {% endif %}
+      <a href="{% url 'dashboard' %}" class="btn btn-outline" style="padding:8px 18px;font-size:0.82rem;">← Back</a>
+    </div>
+  </div>
+
+  <div class="editor-layout">
+
+    <!-- LEFT: Form -->
+    <div>
+      <form method="post" id="card-form">
+        {% csrf_token %}
+
+        <!-- Template chooser -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-title">Choose a Template</div>
+          <div class="template-options">
+            {% for radio in form.template %}
+            <label class="template-option">
+              {{ radio.tag }}
+              <div>
+                <div class="template-label-title">{{ radio.choice_label }}</div>
+                <div class="template-label-sub">
+                  {% if radio.data.value == 'BASIC' %}Clean professional layout — ideal for business{% endif %}
+                  {% if radio.data.value == 'MODERN' %}Sleek minimalist design with bold typography{% endif %}
+                  {% if radio.data.value == 'CREATIVE' %}Vibrant creative layout for portfolios{% endif %}
+                </div>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Profile fields -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-title">Profile Information</div>
+          {% for field in form %}
+            {% if field.name != 'template' %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+
+          {% if card.status != 'ACTIVE' %}
+          <form method="post" action="{% url 'card_publish' code=card.code %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">🚀 Publish Card</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'card_publish' code=card.code %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">↻ Re-publish</button>
+          </form>
+          {% endif %}
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT: Live Preview -->
+    <div class="preview-card">
+      <div class="section-title">Live Preview</div>
+
+      <div class="preview-avatar" id="preview-avatar">
+        {% if card.full_name %}{{ card.full_name|first|upper }}{% else %}?{% endif %}
+      </div>
+      <div class="preview-name" id="preview-name">
+        {% if card.full_name %}{{ card.full_name }}{% else %}<span style="color:var(--muted);font-style:italic;">Your Name</span>{% endif %}
+      </div>
+      <div class="preview-title" id="preview-title">
+        {{ card.job_title|default:"Job Title" }}
+      </div>
+
+      <hr class="preview-divider"/>
+
+      {% if card.email %}
+      <div class="preview-link">✉️ {{ card.email }}</div>
+      {% endif %}
+      {% if card.phone %}
+      <div class="preview-link">📱 {{ card.phone }}</div>
+      {% endif %}
+      {% if card.website %}
+      <div class="preview-link">🌐 {{ card.website }}</div>
+      {% endif %}
+      {% if card.linkedin %}
+      <div class="preview-link">💼 LinkedIn</div>
+      {% endif %}
+      {% if card.instagram %}
+      <div class="preview-link">📸 Instagram</div>
+      {% endif %}
+
+      {% if not card.email and not card.phone and not card.website %}
+        <p style="color:var(--muted);font-size:0.82rem;text-align:center;padding:10px 0;">Fill in your info to see it here</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

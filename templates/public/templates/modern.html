@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% if card.full_name %}{{ card.full_name }}{% else %}NFC Card{% endif %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif; min-height: 100vh;
+    background: #f8f8fc; color: #111;
+    display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+  }
+  .wrap { width: 100%; max-width: 480px; animation: up .5s ease; }
+  @keyframes up { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+  .mono-code { font-size: 0.72rem; font-family: monospace; letter-spacing: 2px; color: #999; border: 1px solid #e0e0e0; padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 28px; }
+  .big-name { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.05; letter-spacing: -2px; margin-bottom: 8px; }
+  .big-title { font-size: 1rem; color: #888; font-weight: 400; margin-bottom: 28px; }
+  .bio { font-size: 0.95rem; color: #555; line-height: 1.7; max-width: 400px; margin-bottom: 36px; }
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .link-btn { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #fff; border: 1.5px solid #eee; border-radius: 14px; text-decoration: none; color: #111; font-size: 0.875rem; font-weight: 600; transition: all .2s; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .link-btn:hover { border-color: #111; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .footer { margin-top: 48px; font-size: 0.72rem; color: #bbb; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="mono-code">{{ card.code }}</span>
+  <h1 class="big-name">{{ card.full_name }}</h1>
+  {% if card.job_title %}<p class="big-title">{{ card.job_title }}</p>{% endif %}
+  {% if card.bio %}<p class="bio">{{ card.bio }}</p>{% endif %}
+  <div class="links-grid">
+    {% if card.email %}<a href="mailto:{{ card.email }}" class="link-btn"><span>✉️</span> {{ card.email }}</a>{% endif %}
+    {% if card.phone %}<a href="tel:{{ card.phone }}" class="link-btn"><span>📱</span> {{ card.phone }}</a>{% endif %}
+    {% if card.website %}<a href="{{ card.website }}" target="_blank" class="link-btn"><span>🌐</span> Website</a>{% endif %}
+    {% if card.linkedin %}<a href="{{ card.linkedin }}" target="_blank" class="link-btn"><span>💼</span> LinkedIn</a>{% endif %}
+    {% if card.instagram %}<a href="{{ card.instagram }}" target="_blank" class="link-btn"><span>📸</span> Instagram</a>{% endif %}
+  </div>
+  <p class="footer">NFC Cards Platform</p>
+</div>
+</body>
+</html>

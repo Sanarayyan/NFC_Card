@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% if card.full_name %}{{ card.full_name }}{% else %}NFC Card{% endif %} — Digital Identity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    /* DEFAULT (BLACK) */
+    --primary-bg: #0a0a0a;
+    --card-bg: #141414;
+    --accent: #ffffff;
+    --text-main: #ffffff;
+    --text-muted: #888888;
+    --border: rgba(255,255,255,0.1);
+    --gradient: linear-gradient(135deg, #333, #000);
+  }
+
+  {% if card.card_type == 'SILVER' %}
+  :root {
+    --primary-bg: #e5e5e5;
+    --card-bg: #ffffff;
+    --accent: #1a1a1a;
+    --text-main: #1a1a1a;
+    --text-muted: #666666;
+    --border: rgba(0,0,0,0.08);
+    --gradient: linear-gradient(135deg, #bdc3c7, #2c3e50);
+  }
+  {% elif 'GOLD' in card.card_type %}
+  :root {
+    --primary-bg: #0f0f0a;
+    --card-bg: #1a1a14;
+    --accent: #d4af37;
+    --text-main: #f5f5f5;
+    --text-muted: #a3a38a;
+    --border: rgba(212,175,55,0.2);
+    --gradient: linear-gradient(135deg, #d4af37, #8a6d3b);
+  }
+  {% endif %}
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    background: var(--primary-bg);
+    color: var(--text-main);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    transition: background .4s;
+  }
+
+  .profile-container {
+    width: 100%; max-width: 440px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+    position: relative;
+  }
+
+  .hero-header {
+    background: var(--gradient);
+    height: 160px;
+    position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  
+  /* Texture overlay for gold */
+  {% if 'GOLD' in card.card_type %}
+  .hero-header::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('https://www.transparenttextures.com/patterns/gold-dust.png');
+    opacity: 0.3;
+  }
+  {% endif %}
+
+  .avatar-wrap {
+    width: 110px; height: 110px; border-radius: 30px;
+    background: var(--card-bg);
+    border: 4px solid var(--card-bg);
+    position: absolute; bottom: -55px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem; font-weight: 800; color: var(--accent);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transform: rotate(-3deg);
+  }
+
+  .content-body { padding: 80px 32px 40px; text-align: center; }
+  .name { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .title { color: var(--accent); font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+  .bio { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 32px; }
+
+  .links-container { display: flex; flex-direction: column; gap: 12px; }
+  .link-box {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.03);
+    {% if card.card_type == 'SILVER' %} background: rgba(0,0,0,0.03); {% endif %}
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    text-decoration: none; color: var(--text-main);
+    transition: all .2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .link-box:hover {
+    transform: scale(1.02);
+    border-color: var(--accent);
+    background: rgba(var(--accent), 0.1);
+  }
+  .link-icon { font-size: 1.2rem; filter: grayscale(1); transition: filter .2s; }
+  .link-box:hover .link-icon { filter: grayscale(0); }
+  .link-label { font-weight: 600; font-size: 0.9rem; }
+
+  .footer-branding { margin-top: 40px; font-size: 0.7rem; color: var(--text-muted); opacity: 0.5; }
+
+  /* Premium Badges */
+  .card-badge {
+    position: absolute; top: 20px; right: 20px;
+    padding: 6px 12px; border-radius: 100px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+  }
+</style>
+</head>
+<body>
+  <div class="profile-container">
+    <div class="hero-header">
+        <div class="card-badge">{{ card.get_card_type_display }} Edition</div>
+        <div class="avatar-wrap">
+            {% if card.full_name %}{{ card.full_name|first|upper }}{% else %}?{% endif %}
+        </div>
+    </div>
+
+    <div class="content-body">
+      <h1 class="name">{{ card.full_name|default:"Full Name" }}</h1>
+      <p class="title">{{ card.job_title|default:"Job Title" }}</p>
+      
+      {% if card.bio %}
+        <p class="bio">{{ card.bio }}</p>
+      {% endif %}
+
+      <div class="links-container">
+        {% if card.email %}
+        <a href="mailto:{{ card.email }}" class="link-box">
+          <span class="link-icon">✉️</span>
+          <span class="link-label">{{ card.email }}</span>
+        </a>
+        {% endif %}
+        {% if card.phone %}
+        <a href="tel:{{ card.phone }}" class="link-box">
+          <span class="link-icon">📱</span>
+          <span class="link-label">{{ card.phone }}</span>
+        </a>
+        {% endif %}
+        {% if card.website %}
+        <a href="{{ card.website }}" target="_blank" class="link-box">
+          <span class="link-icon">🌐</span>
+          <span class="link-label">Official Website</span>
+        </a>
+        {% endif %}
+        {% if card.linkedin %}
+        <a href="{{ card.linkedin }}" target="_blank" class="link-box">
+          <span class="link-icon">💼</span>
+          <span class="link-label">Connect on LinkedIn</span>
+        </a>
+        {% endif %}
+        {% if card.instagram %}
+        <a href="{{ card.instagram }}" target="_blank" class="link-box">
+          <span class="link-icon">📸</span>
+          <span class="link-label">Follow on Instagram</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="footer-branding">
+        POWERED BY NFC CARD SYSTEM &bull; {{ card.code }}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

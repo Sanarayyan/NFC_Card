@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}My Digital Wallet — NFC Cards{% endblock %}
+
+{% block extra_head %}
+<style>
+  .wallet-container {
+    max-width: 1200px; margin: 0 auto; padding: 40px 24px;
+  }
+
+  .dashboard-header { margin-bottom: 48px; }
+  .dashboard-header h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+  .dashboard-header p { color: var(--muted); font-size: 1rem; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 32px;
+  }
+
+  /* PREMIUM PHYSICAL CARD STYLING */
+  .nfc-physical-card {
+    aspect-ratio: 1.58 / 1;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    background: #1a1a1a; /* Fallback */
+  }
+
+  .nfc-physical-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  }
+
+  .card-image {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Card Data Overlay */
+  .card-overlay {
+    position: absolute; inset: 0;
+    padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 40%);
+    color: white;
+    z-index: 2;
+  }
+
+  .card-holder {
+    font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .design-label {
+    position: absolute; top: 20px; right: 24px;
+    font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;
+    background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 4px;
+    backdrop-filter: blur(4px);
+    z-index: 3;
+  }
+
+  /* Empty state */
+  .empty-wallet {
+    text-align: center; padding: 100px 20px;
+    background: var(--surface); border: 2px dashed var(--border);
+    border-radius: 32px;
+  }
+
+  /* Status badge on card */
+  .status-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+  }
+  .status-ACTIVE { background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+  .status-CLAIMED { background: #fbbf24; }
+  .status-UNASSIGNED { background: #6b7280; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wallet-container">
+  
+  <div class="dashboard-header">
+    <h1>Your NFC Cards</h1>
+    <p>View and manage your activated digital identity cards.</p>
+  </div>
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="alert alert-{% if msg.tags == 'error' %}error{% else %}success{% endif %}">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="cards-grid">
+    {% for card in cards %}
+    <a href="{% url 'card_editor' code=card.code %}" class="nfc-physical-card">
+      
+      {% if card.design and card.design.image %}
+        <img src="{{ card.design.image.url }}" alt="{{ card.design.name }}" class="card-image">
+      {% else %}
+        <div class="card-image" style="background: linear-gradient(135deg, #333, #000);"></div>
+      {% endif %}
+
+      <div class="design-label">
+        {{ card.design.name|default:"Standard Edition" }}
+      </div>
+      
+      <div class="card-overlay">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; height: 100%;">
+          <div class="card-holder">
+            {{ card.full_name|default:user.username }}
+          </div>
+          <div style="font-size: 0.7rem; font-weight: 700; opacity: 0.9;">
+            <span class="status-dot status-{{ card.status }}"></span>
+            {{ card.status }}
+          </div>
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="empty-wallet" style="grid-column: 1 / -1;">
+      <div style="font-size: 4rem; margin-bottom: 20px;">💳</div>
+      <h2>No cards assigned yet</h2>
+      <p>Your digital identity cards will appear here once they are linked by the administrator.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
